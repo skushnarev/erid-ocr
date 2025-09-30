@@ -5,6 +5,7 @@ import hashlib
 import json
 import uvicorn
 from fastapi import FastAPI, UploadFile, File
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from erid_detect import ocr_on_image
@@ -13,6 +14,15 @@ CACHE_DIR = "cache"
 os.makedirs(CACHE_DIR, exist_ok=True)
 
 app = FastAPI(title="ERID OCR API")
+
+# --- Разрешаем CORS ---
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # можно ограничить ['https://web.telegram.org']
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 def sha256sum(data: bytes) -> str:
     h = hashlib.sha256()
