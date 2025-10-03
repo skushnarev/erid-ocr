@@ -1,0 +1,27 @@
+[project]
+name = "erid-ocr"
+version = "0.1.0"
+description = "detect erid in img"
+authors = [
+    {name = "LEXX",email = "s_kushnarev@rambler.ru"}
+]
+license = {text = "MIT"}
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pystray (>=0.19.5,<0.20.0)",
+    "fastapi (>=0.118.0,<0.119.0)",
+    "uvicorn (>=0.37.0,<0.38.0)",
+    "easyocr (>=1.7.2,<2.0.0)",
+    "opencv-python-headless (>=4.12.0.88,<5.0.0.0)",
+    "pillow (>=11.3.0,<12.0.0)",
+    "python-multipart (>=0.0.20,<0.0.21)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+package-mode = false
