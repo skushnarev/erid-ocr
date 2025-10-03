@@ -8,9 +8,9 @@ import numpy as np
 
 def install_instructions():
     print("EasyOCR not found. Please install dependencies:")
-    print("  pip install easyocr opencv-python-headless pillow")
+    print("  poetry add easyocr opencv-python-headless pillow")
     print("If you want GPU support, also install a CUDA-compatible torch, e.g.:")
-    print("  pip install torch --extra-index-url https://download.pytorch.org/whl/cu118")
+    print("  poetry run pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121")
     sys.exit(2)
 
 try:
@@ -21,7 +21,7 @@ except Exception:
 try:
     import cv2
 except Exception:
-    print("opencv-python-headless (cv2) is required. pip install opencv-python-headless")
+    print("opencv-python-headless (cv2) is required. poetry add opencv-python-headless")
     sys.exit(2)
 
 # optional fuzzy lib
@@ -132,12 +132,14 @@ def ocr_on_image(path, use_gpu=False):
 
     pil = Image.open(path).convert('RGB')
 
-    # init reader (ru+en)
-    reader = easyocr.Reader(['ru', 'en'], gpu=use_gpu)
+    # init reader. Оставил en, так лучше ищет erid на сложных шрифтах ['ru', 'en']
+    reader = easyocr.Reader(['en'], gpu=use_gpu)
 
     all_texts = []
-    # try multiple rotations to catch rotated stamps
-    for angle in (0, -90, 90, 180):
+    # Повороты пока отключил для ускорения
+    # rotated = [0, -90, 90, 180]
+    rotated = [0,]
+    for angle in rotated:
         pil_r = pil.rotate(angle, expand=True) if angle != 0 else pil
         imgs = preprocess_for_ocr(pil_r)
         for img in imgs:
