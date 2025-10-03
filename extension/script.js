@@ -1,4 +1,6 @@
 const API_URL = "http://127.0.0.1:8000/ocr?gpu=true";
+let ocrAvailable = false;
+fetch(API_URL, { method: 'POST', body: new FormData() }).then(() => ocrAvailable = true).catch(() => ocrAvailable = false);
 
 async function checkImageForErid(img) {
   try {
@@ -16,10 +18,12 @@ async function checkImageForErid(img) {
   }
 }
 
-setInterval(() => {
-  document.querySelectorAll('.Message.message-list-item, [data-message-id]').forEach(async msg => {
-    if (msg.classList.contains('is-ad-erid') || msg.dataset.eridChecked) return;
-    msg.dataset.eridChecked = "1"; // помечаем, что сообщение обработано
+setInterval(async () => {
+  const messages = document.querySelectorAll('.Message.message-list-item, [data-message-id]');
+
+  for (const msg of messages) {
+    if (msg.classList.contains('is-ad-erid') || msg.dataset.eridChecked) continue;
+    msg.dataset.eridChecked = "1";
 
     const text = (msg.innerText || msg.textContent || '').toLowerCase();
     const hasEridInText = text.includes('erid');
@@ -29,15 +33,26 @@ setInterval(() => {
 
     if (hasEridInText || hasEridInLink) {
       msg.classList.add('is-ad-erid');
-      return;
+      continue;
     }
 
-    const img = msg.querySelector('.media-inner img[src]');
-    if (img) {
-      const found = await checkImageForErid(img);
-      if (found) {
-        msg.classList.add('is-ad-erid');
+    if (!ocrAvailable) continue;
+
+    const imgs = msg.querySelectorAll('img.full-media');
+
+    if (imgs.length > 0) {
+      try {
+        const results = await Promise.all(
+          Array.from(imgs).map(img => checkImageForErid(img))
+        );
+
+        if (results.some(result => result)) {
+          msg.classList.add('is-ad-erid');
+          continue;
+        }
+      } catch (e) {
+        console.error("Error checking images:", e);
       }
     }
-  });
-}, 500);
+  }
+}, 3000);
